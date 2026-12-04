@@ -1,29 +1,33 @@
 # Crop Yield Prediction Using Artificial Neural Networks (ANN)
 
-A regression-based Artificial Neural Network (Multi-Layer Perceptron) built in Python and TensorFlow/Keras to predict crop yield (`Yield_t_ha`) from agronomic, soil, and climate variables.
+An end-to-end Artificial Neural Network project built in Python and TensorFlow/Keras to predict crop yield (`Yield_t_ha`) across regression, binary classification, and multiclass yield-tier tasks using `Agricultural_Intelligence_ANN.csv`.
 
 ---
 
 ## Project Overview
 
-Accurately estimating crop yield helps guide resource allocation, irrigation planning, and harvest forecasting. This project implements a feedforward neural network from data preprocessing through hyperparameter evaluation using `Agricultural_Intelligence_ANN.csv`.
+Accurately estimating crop yield supports better irrigation planning, fertilizer allocation, and harvest forecasting. This project implements a Multi-Layer Perceptron (MLP) workflow covering data preprocessing, forward and backward propagation, gradient-based optimization, regularization, and model persistence.
 
-### Core Neural Network Concepts Covered
-- **Perceptron Architecture:** Stacked `Dense` layers computing weighted sums plus bias (\(z = \sum w_i x_i + b\)) across 56 preprocessed input features.
-- **Activation Functions:** `ReLU` activation in hidden layers to introduce non-linearity without vanishing gradients, paired with a `Linear` output neuron for continuous regression.
-- **Loss Function:** Mean Squared Error (`MSE`) to quantify prediction residuals and penalize large yield errors.
-- **Forward & Backward Propagation:** Forward passes compute yield estimates while backpropagation applies the chain rule to calculate weight gradients (\(\frac{\partial L}{\partial w}\)) and update weights from output to input.
-- **Learning Rate Optimization:** Evaluated multiple learning rates (`0.01`, `0.001`, `0.0001`) using the Adam optimizer to analyze convergence speed and validation stability.
+### Neural Network Concepts Demonstrated
+- **Perceptron & MLP Architecture:** Stacked `Dense` layers computing weighted sums plus bias (\(z = \sum w_i x_i + b\)) across 56 scaled and encoded agricultural features.
+- **Activation Functions:** `ReLU` in hidden layers to model non-linear agronomic relationships without vanishing gradients, paired with `Linear` (regression), `Sigmoid` (binary classification), and `Softmax` (multiclass tier classification) output neurons.
+- **Loss Functions & Backpropagation:** Applied `MSE`, `Binary Crossentropy`, and `Sparse Categorical Crossentropy` losses using chain-rule gradient computation (\(\frac{\partial L}{\partial w}\)) and backward weight updates via the Adam optimizer.
+- **Optimization & Regularization:** Compared learning rates (`0.01`, `0.001`, `0.0001`) and reduced late-epoch overfitting using `Dropout` and `EarlyStopping`.
 
 ---
 
-## Project Structure
+## Submission & Folder Structure
 
 ```text
-Crop Yield/
+StudentName_Crop_Yield_ANN/
 ├── Agricultural_Intelligence_ANN.csv   # Raw agricultural dataset (6,600 records)
-├── Crop_yield.ipynb                    # Main Jupyter Notebook with code, plots & analysis
-└── README.md                           # Project documentation
+├── Crop_yield.ipynb                    # Executed Jupyter Notebook with code, plots & analysis
+├── experiment_tracker.csv              # Summary table of model experiments & test metrics
+├── preprocessor.pkl                    # Saved StandardScaler + OneHotEncoder pipeline
+├── crop_yield_regression.keras         # Saved regularized regression ANN model
+├── crop_yield_binary.keras             # Saved binary yield classifier (High vs. Low)
+├── crop_yield_multiclass.keras         # Saved 3-tier yield classifier (Low/Medium/High)
+└── README.md                           # Project overview & execution instructions
 ```
 
 ---
@@ -31,29 +35,27 @@ Crop Yield/
 ## Workflow & Methodology
 
 1. **Data Cleaning & Preprocessing**
-   - Removed 504 incomplete rows containing missing (`NaN`) values, leaving 6,096 clean records.
-   - Dropped non-predictive identifier columns (`Record_ID`, `Farm_ID`).
-   - Applied `StandardScaler` to numerical features and `OneHotEncoder` to categorical columns (`Region`, `Crop_Type`, `Season`, `Soil_Type`), yielding 56 model inputs.
-   - Split data into **80% training (4,876 samples)** and **20% testing (1,220 samples)**.
+   - Removed 504 incomplete rows containing missing (`NaN`) values, retaining 6,096 clean records.
+   - Excluded non-predictive identifier columns (`Record_ID`, `Farm_ID`).
+   - Standardized 22 numerical features with `StandardScaler` and one-hot encoded 6 categorical features (`Region`, `Crop_Type`, `Season`, `Soil_Type`, etc.), producing 56 input features.
+   - Split records into **80% training (4,876 samples)** and **20% testing (1,220 samples)**.
 
-2. **Model Architecture**
-   - **Input Layer:** 56 features
-   - **Hidden Layer 1:** 64 perceptrons (`ReLU`)
-   - **Hidden Layer 2:** 32 perceptrons (`ReLU`)
-   - **Output Layer:** 1 perceptron (`Linear`)
+2. **Model Architectures**
+   - **Regression ANN:** `Input(56) -> Dense(64, ReLU) -> Dense(32, ReLU) -> Dense(1, Linear)` (plus a regularized variant with `Dropout` and `EarlyStopping`).
+   - **Binary Classifier (High vs. Low Yield):** `Input(56) -> Dense(64, ReLU) -> Dense(32, ReLU) -> Dense(1, Sigmoid)`.
+   - **Multiclass Classifier (Low / Medium / High Yield Tiers):** `Input(56) -> Dense(64, ReLU) -> Dense(32, ReLU) -> Dense(3, Softmax)`.
 
-3. **Training & Evaluation**
-   - Compiled with `Adam(learning_rate=0.001)` and `MSE` loss.
-   - Tracked training vs. validation loss across 80 epochs, identifying optimal generalization around **Epoch 12** (`val_loss ≈ 0.68`, `val_mae ≈ 0.65 t/ha`).
-   - Verified generalization on unseen test data using MSE, MAE (`t/ha`), and Actual vs. Predicted scatter diagnostics.
+3. **Key Findings & Agricultural Interpretation**
+   - A moderate learning rate (`0.001`) achieved the best balance between convergence speed and validation stability compared to `0.01` (early oscillation/overfitting) and `0.0001` (slow convergence).
+   - Unregularized regression reached optimal validation performance around Epoch 12–21 before drifting upward, which `Dropout` and `EarlyStopping` effectively controlled.
+   - All model metrics, diagnostic plots, and sample yield comparisons (`t/ha`) are logged in `Crop_yield.ipynb` and `experiment_tracker.csv`.
 
 ---
 
 ## How to Run
 
-1. **Clone or open the project folder** in VS Code.
-2. **Install required dependencies:**
+1. **Install required dependencies:**
    ```bash
-   pip install numpy pandas scikit-learn tensorflow matplotlib ipykernel
+   pip install numpy pandas scikit-learn tensorflow matplotlib joblib ipykernel
    ```
-3. **Open `Crop_yield.ipynb`**, select your Python kernel, and click **Run All**.
+2. **Open `Crop_yield.ipynb` in VS Code**, select your Python kernel, and click **Restart → Run All** to reproduce all outputs, plots, saved `.keras` models, and `experiment_tracker.csv`.
