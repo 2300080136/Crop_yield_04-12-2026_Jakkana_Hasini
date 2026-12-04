@@ -1,0 +1,5 @@
+Experiment,Activation,Loss,Test_Metric_1,Test_Metric_2
+"Baseline Regression (lr=0.001, 80 epochs)",ReLU + Linear,MSE,0.9345,0.7579 MAE
+Regularized Regression (Dropout + EarlyStop),ReLU + Linear,MSE,0.6218,0.6213 MAE
+Binary Classification (High vs Low Yield),ReLU + Sigmoid,Binary Crossentropy,0.5258,0.8254 Acc
+Multiclass Classification (Low/Med/High),ReLU + Softmax,Sparse Cat Crossentropy,0.8293,0.6795 Acc
